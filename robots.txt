@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://hffhhf.github.io/project-03-privacy-image-studio/sitemap.xml
