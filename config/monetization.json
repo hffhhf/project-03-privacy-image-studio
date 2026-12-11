@@ -3,6 +3,8 @@
   "monetization_channels": {
     "adsense_client_id": "",
     "affiliate_design_tool_url": "https://www.aliyun.com/minisite/goods?userCode=5iuouy4w",
+    "affiliate_tencent_cloud_ecs_url": "https://cloud.tencent.com/act/cps/redirect?redirect=2446&cps_key=eeb151ea7798c3db31bbceec86cdeec9&from=console",
+    "affiliate_tencent_cloud_lighthouse_url": "https://cloud.tencent.com/act/cps/redirect?redirect=5333&cps_key=eeb151ea7798c3db31bbceec86cdeec9&from=console",
     "creator_support_page_url": ""
   },
   "notes": "纯客户端处理零带宽费用，适合长尾搜索词（本地图片压缩、证件防盗水印、批量转WebP）获取广告流量。"
