@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>纯本地隐私图片批量压缩、水印与格式转换工具</title>
+  <meta name="description" content="100% 浏览器本地运行，图片不上传服务器：支持批量压缩、WebP/PNG/JPG 格式转换、自定义防盗水印与社媒封面尺寸缩放。" />
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --primary: #4f46e5;
+      --border: #e2e8f0;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    .container { max-width: 1020px; margin: 0 auto; padding: 26px 16px 60px; }
+    h1 { font-size: 1.6rem; margin: 0 0 6px; }
+    .sub { color: var(--muted); font-size: 0.94rem; margin: 0 0 20px; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 18px;
+    }
+    .controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin-bottom: 16px; }
+    label { display: block; font-size: 0.82rem; color: var(--muted); margin-bottom: 4px; }
+    input, select {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.92rem;
+    }
+    .dropzone {
+      border: 2px dashed #cbd5e1;
+      border-radius: 12px;
+      padding: 32px 16px;
+      text-align: center;
+      cursor: pointer;
+      background: #f8fafc;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .dropzone:hover, .dropzone.dragover { border-color: var(--primary); background: #eef2ff; }
+    .btn {
+      display: inline-block;
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 9px 16px;
+      font-size: 0.9rem;
+      cursor: pointer;
+      text-decoration: none;
+    }
+    .btn:hover { opacity: 0.92; }
+    .results { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 14px; }
+    .res-card { border: 1px solid var(--border); border-radius: 10px; padding: 12px; background: #fff; }
+    .res-card img { width: 100%; height: 150px; object-fit: contain; background: #f1f5f9; border-radius: 6px; margin-bottom: 8px; }
+    .meta { font-size: 0.8rem; color: var(--muted); margin-bottom: 8px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>纯本地隐私图片批量压缩与水印工具</h1>
+    <p class="sub">100% 在你的浏览器本地通过 Canvas 处理，零上传、零服务器成本、身份证/合同/商品图处理更安全。</p>
+
+    <div class="card">
+      <div class="controls">
+        <div>
+          <label for="format">输出格式</label>
+          <select id="format">
+            <option value="image/webp">WebP（体积最小）</option>
+            <option value="image/jpeg">JPG（通用兼容）</option>
+            <option value="image/png">PNG（无损透明）</option>
+          </select>
+        </div>
+        <div>
+          <label for="quality">压缩质量 (0.1 - 1.0)</label>
+          <input id="quality" type="number" min="0.1" max="1" step="0.05" value="0.82" />
+        </div>
+        <div>
+          <label for="maxWidth">最大宽度 (px，0 表示不缩放)</label>
+          <input id="maxWidth" type="number" min="0" step="100" value="1600" />
+        </div>
+        <div>
+          <label for="watermark">自定义文字水印（留空不加）</label>
+          <input id="watermark" type="text" placeholder="例如：仅供业务审核使用" />
+        </div>
+      </div>
+
+      <div class="dropzone" id="dropzone">
+        <strong>点击选择多张图片，或直接把图片拖拽到这里</strong>
+        <p style="margin:6px 0 0;font-size:0.85rem;color:#64748b;">支持 JPG / PNG / WebP，即时生成可下载文件</p>
+        <input id="fileInput" type="file" accept="image/*" multiple style="display:none;" />
+      </div>
+    </div>
+
+    <div class="results" id="results"></div>
+
+    <div style="margin-top:24px;padding:16px 20px;border-radius:12px;background:linear-gradient(135deg,#fff7ed,#ffedd5);border:1px solid #fdba74;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;">
+      <div>
+        <div style="font-size:0.78rem;font-weight:700;color:#c2410c;margin-bottom:4px;">阿里云官方特惠 · 网站图床与静态加速底座</div>
+        <div style="font-size:0.95rem;font-weight:700;color:#0f172a;">图片压缩转 WebP 后，搭配阿里云服务器/OSS 快速上线站点</div>
+        <div style="font-size:0.82rem;color:#475569;margin-top:2px;">阿里云 ECS 与轻量应用服务器新客专属折扣，适合个人博客、电商详情页与设计作品集极速托管。</div>
+      </div>
+      <a href="https://www.aliyun.com/minisite/goods?userCode=5iuouy4w" target="_blank" rel="sponsored noopener noreferrer" style="padding:10px 18px;border-radius:8px;background:#ea580c;color:#fff;font-weight:600;font-size:0.88rem;text-decoration:none;white-space:nowrap;">领取阿里云新客优惠 →</a>
+    </div>
+  </div>
+
+  <script>
+    const dropzone = document.getElementById("dropzone");
+    const fileInput = document.getElementById("fileInput");
+    const results = document.getElementById("results");
+
+    dropzone.addEventListener("click", () => fileInput.click());
+    dropzone.addEventListener("dragover", (e) => { e.preventDefault(); dropzone.classList.add("dragover"); });
+    dropzone.addEventListener("dragleave", () => dropzone.classList.remove("dragover"));
+    dropzone.addEventListener("drop", (e) => {
+      e.preventDefault();
+      dropzone.classList.remove("dragover");
+      handleFiles(e.dataTransfer.files);
+    });
+    fileInput.addEventListener("change", () => handleFiles(fileInput.files));
+
+    function kb(bytes) { return (bytes / 1024).toFixed(1) + " KB"; }
+
+    async function handleFiles(fileList) {
+      const files = Array.from(fileList).filter((f) => f.type.startsWith("image/"));
+      if (!files.length) return;
+      results.innerHTML = "";
+
+      const mime = document.getElementById("format").value;
+      const ext = mime === "image/webp" ? "webp" : mime === "image/png" ? "png" : "jpg";
+      const quality = Math.min(1, Math.max(0.1, Number(document.getElementById("quality").value) || 0.82));
+      const maxWidth = Math.max(0, Number(document.getElementById("maxWidth").value) || 0);
+      const wmText = document.getElementById("watermark").value.trim();
+
+      for (const file of files) {
+        const img = new Image();
+        const url = URL.createObjectURL(file);
+        await new Promise((resolve, reject) => {
+          img.onload = resolve;
+          img.onerror = reject;
+          img.src = url;
+        });
+
+        let w = img.naturalWidth;
+        let h = img.naturalHeight;
+        if (maxWidth > 0 && w > maxWidth) {
+          h = Math.round(h * (maxWidth / w));
+          w = maxWidth;
+        }
+
+        const canvas = document.createElement("canvas");
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext("2d");
+        ctx.drawImage(img, 0, 0, w, h);
+
+        if (wmText) {
+          ctx.save();
+          ctx.fillStyle = "rgba(15, 23, 42, 0.28)";
+          const fontSize = Math.max(16, Math.round(w / 24));
+          ctx.font = `bold ${fontSize}px sans-serif`;
+          ctx.translate(w / 2, h / 2);
+          ctx.rotate(-Math.PI / 6);
+          ctx.textAlign = "center";
+          ctx.fillText(wmText, 0, 0);
+          ctx.restore();
+        }
+
+        const blob = await new Promise((resolve) => canvas.toBlob(resolve, mime, quality));
+        const outUrl = URL.createObjectURL(blob);
+        const baseName = file.name.replace(/\.[^.]+$/, "");
+        const ratio = Math.round((1 - blob.size / file.size) * 100);
+
+        const card = document.createElement("div");
+        card.className = "res-card";
+        card.innerHTML = `
+          <img src="${outUrl}" alt="${baseName}" />
+          <div style="font-weight:600;font-size:0.9rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${baseName}.${ext}</div>
+          <div class="meta">${w}×${h} · ${kb(file.size)} → <strong>${kb(blob.size)}</strong> (${ratio >= 0 ? "-" + ratio : "+" + Math.abs(ratio)}%)</div>
+          <a class="btn" href="${outUrl}" download="${baseName}.${ext}">下载图片</a>
+        `;
+        results.appendChild(card);
+        URL.revokeObjectURL(url);
+      }
+    }
+  </script>
+</body>
+</html>

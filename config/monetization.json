@@ -1,0 +1,9 @@
+{
+  "project": "privacy-image-studio",
+  "monetization_channels": {
+    "adsense_client_id": "",
+    "affiliate_design_tool_url": "https://www.aliyun.com/minisite/goods?userCode=5iuouy4w",
+    "creator_support_page_url": ""
+  },
+  "notes": "纯客户端处理零带宽费用，适合长尾搜索词（本地图片压缩、证件防盗水印、批量转WebP）获取广告流量。"
+}
